@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Battle For Rewards - Free Fire Esports</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #151a24;
+      --accent: #ff5500;
+      --accent-hover: #e04800;
+      --text: #ffffff;
+      --muted: #9aa4b2;
+      --border: #262e3d;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 75px; }
+    
+    header {
+      background: linear-gradient(135deg, #1a1f2c, #0f131a);
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .logo { font-size: 18px; font-weight: 800; letter-spacing: 0.5px; }
+    .logo span { color: var(--accent); }
+    .uid-badge {
+      background: #222938;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--green);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .container { padding: 16px; max-width: 600px; margin: auto; }
+    .section-title { font-size: 14px; margin-bottom: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .match-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .tag { background: rgba(255, 85, 0, 0.15); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+    .time { font-size: 12px; color: var(--muted); }
+    .match-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+    
+    .grid-info {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #0f131a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .info-label { font-size: 11px; color: var(--muted); }
+    .info-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+
+    .progress-wrap { margin-bottom: 14px; }
+    .progress-bar { background: #262e3d; height: 6px; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+    .progress-fill { background: var(--accent); height: 100%; transition: width 0.3s; }
+    .slots-text { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-joined { background: var(--green); color: #052e16; }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); margin-top: 8px; }
+    .btn-danger { background: transparent; border: 1px solid #ef4444; color: #ef4444; margin-top: 8px; }
+    
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #0f131a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+    }
+    .nav-item { color: var(--muted); font-size: 12px; text-align: center; cursor: pointer; font-weight: 600; }
+    .nav-item.active { color: var(--accent); }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; width: 100%; max-width: 400px; }
+    .room-box { background: #0f131a; padding: 12px; border-radius: 8px; border: 1px dashed var(--accent); margin: 12px 0; text-align: center; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">BATTLE FOR <span>REWARDS</span></div>
+    <div class="uid-badge" id="userBadge" onclick="openProfileModal()">Set FF UID</div>
+  </header>
+
+  <!-- MATCHES TAB -->
+  <div id="tab-matches" class="container">
+    <div class="section-title">Live & Upcoming Tournaments</div>
+    <div id="matchList"><p style="color:var(--muted); text-align:center;">Loading live matches...</p></div>
+  </div>
+
+  <!-- MY MATCHES TAB -->
+  <div id="tab-joined" class="container hidden">
+    <div class="section-title">My Registered Matches</div>
+    <div id="joinedList"></div>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tab-admin" class="container hidden">
+    <div id="adminLock" class="card">
+      <div class="match-title">Admin Panel Login</div>
+      <input type="password" id="adminPin" placeholder="Enter Admin PIN (Default: 1234)" />
+      <button class="btn btn-primary" onclick="unlockAdmin()">Unlock Admin</button>
+    </div>
+
+    <div id="adminPanel" class="hidden">
+      <div class="card">
+        <div class="match-title">Create Live Tournament</div>
+        <input type="text" id="mTitle" placeholder="Match Title (e.g. Bermuda Solo Scrim #1)" />
+        <select id="mMode">
+          <option value="BATTLE ROYALE">Battle Royale (48 Players)</option>
+          <option value="CLASH SQUAD">Clash Squad (8 Players)</option>
+          <option value="LONE WOLF">Lone Wolf (2 Players)</option>
+        </select>
+        <input type="text" id="mTime" placeholder="Time (e.g. Today, 8:00 PM)" />
+        <input type="text" id="mPrize" placeholder="Reward (e.g. 500 Points / Badge)" />
+        <input type="number" id="mSlots" placeholder="Total Slots (e.g. 48)" value="48" />
+        <button class="btn btn-primary" onclick="createMatch()">Publish Live Match</button>
+      </div>
+
+      <div class="section-title">Manage Room ID & Password</div>
+      <div id="adminMatchList"></div>
+    </div>
+  </div>
+
+  <!-- PROFILE MODAL -->
+  <div id="profileModal" class="modal">
+    <div class="modal-box">
+      <div class="match-title">Player Free Fire Profile</div>
+      <input type="text" id="ffName" placeholder="In-Game Name (IGN)" />
+      <input type="number" id="ffUid" placeholder="Free Fire UID (e.g. 284910482)" />
+      <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+    </div>
+  </div>
+
+  <!-- ROOM ID MODAL -->
+  <div id="roomModal" class="modal">
+    <div class="modal-box">
+      <div class="match-title" id="roomModalTitle">Room Details</div>
+      <p style="font-size:13px; color:var(--muted);">Join custom room 10 mins before start time.</p>
+      <div class="room-box">
+        <div style="font-size:12px; color:var(--muted);">ROOM ID</div>
+        <div style="font-size:20px; font-weight:800; color:var(--accent);" id="dispRoomId">Not Released Yet</div>
+        <div style="font-size:12px; color:var(--muted); margin-top:8px;">PASSWORD</div>
+        <div style="font-size:18px; font-weight:700;" id="dispRoomPass">---</div>
+      </div>
+      <button class="btn btn-primary" onclick="closeRoomModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav>
+    <div class="nav-item active" onclick="switchTab('matches', this)">🔥 Matches</div>
+    <div class="nav-item" onclick="switchTab('joined', this)">🎮 My Matches</div>
+    <div class="nav-item" onclick="switchTab('admin', this)">⚙️ Admin</div>
+  </nav>
+
+  <!-- FIREBASE LIVE CONNECTION -->
+  <script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getDatabase, ref, set, push, onValue, update, remove } from "https://gstatic.com";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyByCNbs-XKLf0-JG9uTFF3U8ll_n8DmNOs",
+      authDomain: "://firebaseapp.com",
+      databaseURL: "https://firebasedatabase.app",
+      projectId: "battle-for-rewards-c17a8",
+      storageBucket: "battle-for-rewards-c17a8.firebasestorage.app",
+      messagingSenderId: "662614674077",
+      appId: "1:662614674077:web:0a09b19d0d83208a9d6274"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const matchesRef = ref(db, 'matches');
+
+    let matchesData = {};
+    let user = JSON.parse(localStorage.getItem('ff_user')) || { name: "", uid: "" };
+
+    function updateBadge() {
+      const badge = document.getElementById('userBadge');
+      badge.innerText = user.uid ? `UID: ${user.uid}` : "Set FF UID";
+    }
+
+    onValue(matchesRef, (snapshot) => {
+      matchesData = snapshot.val() || {};
+      renderAll();
+    });
+
+    window.openProfileModal = () => {
+      document.getElementById('ffName').value = user.name;
+      document.getElementById('ffUid').value = user.uid;
+      document.getElementById('profileModal').style.display = 'flex';
+    };
+
+    window.saveProfile = () => {
+      const name = document.getElementById('ffName').value.trim();
+      const uid = document.getElementById('ffUid').value.trim();
+      if (!name || !uid) return alert("Enter both IGN and UID");
+      user = { name, uid };
+      localStorage.setItem('ff_user', JSON.stringify(user));
+      document.getElementById('profileModal').style.display = 'none';
+      updateBadge();
+      renderAll();
+    };
+
+    window.joinMatch = (id) => {
+      if (!user.uid) return openProfileModal();
+      const match = matchesData[id];
