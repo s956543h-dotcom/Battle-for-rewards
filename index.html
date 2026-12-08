@@ -92,7 +92,8 @@ nav{position:fixed;bottom:0;width:100%;background:#151a24;border-top:1px solid #
 </nav>
 
 <script>
-var DB="https://firebasedatabase.app";
+var DB = "https://" + "battle-for-rewards-c17a8-default-rtdb.asia-southeast1.firebasedatabase.app/matches";
+  
 var data={}, user={name:"",uid:""};
 try{user=JSON.parse(localStorage.getItem('ffu'))||user}catch(e){}
 
